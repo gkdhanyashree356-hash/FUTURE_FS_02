@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit Customer</title>
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background:#f3f4f6;
+}
+
+.sidebar{
+  width:220px;
+  height:100vh;
+  background:#2d2d2d;
+  color:white;
+  position:fixed;
+  padding-top:20px;
+}
+
+.logo{
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:30px;
+}
+
+.logo span:nth-child(1){color:red;}
+.logo span:nth-child(2){color:yellow;}
+.logo span:nth-child(3){color:green;}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px 20px;
+}
+
+.sidebar a:hover{
+  background:#444;
+}
+
+.main{
+  margin-left:220px;
+  padding:30px;
+}
+
+.form-box{
+  background:white;
+  padding:30px;
+  border-radius:10px;
+  width:400px;
+}
+
+input, textarea{
+  width:100%;
+  padding:10px;
+  margin-bottom:15px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+
+button{
+  padding:10px;
+  width:100%;
+  background:blue;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <span>C</span><span>R</span><span>M</span>
+  </div>
+  <a href="index.html">Dashboard</a>
+  <a href="add.html">Add Customer</a>
+  <a href="customers.html">Customers</a>
+</div>
+
+<div class="main">
+  <h2>Edit Customer</h2>
+
+  <div class="form-box">
+    <form id="editForm">
+
+      <input type="text" id="name" required>
+      <input type="email" id="email" required>
+      <input type="text" id="phone" required>
+      <textarea id="address" required></textarea>
+      <input type="text" id="country" required>
+      <input type="text" id="state" required>
+
+      <button type="submit">Update Customer</button>
+
+    </form>
+  </div>
+</div>
+
+<script>
+
+const urlParams = new URLSearchParams(window.location.search);
+const id = urlParams.get("id");
+
+async function loadCustomer(){
+  const res = await fetch("http://localhost:5000/api/leads");
+  const leads = await res.json();
+  const lead = leads.find(l => l._id === id);
+
+  document.getElementById("name").value = lead.name;
+  document.getElementById("email").value = lead.email;
+  document.getElementById("phone").value = lead.phone;
+  document.getElementById("address").value = lead.address;
+  document.getElementById("country").value = lead.country;
+  document.getElementById("state").value = lead.state;
+}
+
+loadCustomer();
+
+document.getElementById("editForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+
+  const updatedLead = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    address: document.getElementById("address").value,
+    country: document.getElementById("country").value,
+    state: document.getElementById("state").value
+  };
+
+  await fetch("http://localhost:5000/api/leads/" + id,{
+    method:"PUT",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify(updatedLead)
+  });
+
+  alert("Customer Updated Successfully ✅");
+  window.location.href="customers.html";
+});
+
+</script>
+
+</body>
+</html>

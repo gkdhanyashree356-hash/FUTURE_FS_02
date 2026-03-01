@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Customer</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background:#f3f4f6;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  height:100vh;
+  background:#2d2d2d;
+  color:white;
+  position:fixed;
+  padding-top:20px;
+}
+
+.logo{
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:30px;
+}
+
+.logo span:nth-child(1){color:red;}
+.logo span:nth-child(2){color:yellow;}
+.logo span:nth-child(3){color:green;}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px 20px;
+}
+
+.sidebar a:hover{
+  background:#444;
+}
+
+/* MAIN */
+.main{
+  margin-left:220px;
+  padding:30px;
+}
+
+.card{
+  background:white;
+  padding:30px;
+  border-radius:15px;
+  width:600px;
+}
+
+.row{
+  display:flex;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.label{
+  width:180px;
+  font-weight:bold;
+}
+
+.value{
+  flex:1;
+  background:#b7e4d4;
+  padding:10px 15px;
+  border-radius:20px;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <span>C</span><span>R</span><span>M</span>
+  </div>
+  <a href="index.html">Dashboard</a>
+  <a href="add.html">Add Customer</a>
+  <a href="customers.html">Customers</a>
+  <a href="#">About Us</a>
+</div>
+
+<div class="main">
+  <h2>Customer Detail</h2>
+
+  <div class="card" id="customerDetails">
+  </div>
+</div>
+
+<script>
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+async function loadCustomer(){
+  const res = await fetch("http://localhost:5000/api/leads/" + id);
+  const lead = await res.json();
+
+  document.getElementById("customerDetails").innerHTML = `
+    <div class="row">
+      <div class="label">Customer Name :</div>
+      <div class="value">${lead.name || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">E-Mail :</div>
+      <div class="value">${lead.email || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">Mobile Number :</div>
+      <div class="value">${lead.phone || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">Address :</div>
+      <div class="value">${lead.address || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">Country :</div>
+      <div class="value">${lead.country || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">State :</div>
+      <div class="value">${lead.state || "-"}</div>
+    </div>
+
+    <div class="row">
+      <div class="label">Status :</div>
+      <div class="value">${lead.status || "-"}</div>
+    </div>
+  `;
+}
+
+loadCustomer();
+
+</script>
+
+</body>
+</html>

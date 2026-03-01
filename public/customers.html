@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Customers</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background:#f3f4f6;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  height:100vh;
+  background:#2d2d2d;
+  color:white;
+  position:fixed;
+  padding-top:20px;
+}
+
+.logo{
+  text-align:center;
+  font-size:22px;
+  font-weight:bold;
+  margin-bottom:30px;
+}
+
+.logo span:nth-child(1){color:red;}
+.logo span:nth-child(2){color:yellow;}
+.logo span:nth-child(3){color:green;}
+
+.sidebar a{
+  display:block;
+  color:white;
+  text-decoration:none;
+  padding:12px 20px;
+}
+
+.sidebar a:hover{
+  background:#444;
+}
+
+/* MAIN */
+.main{
+  margin-left:220px;
+  padding:30px;
+}
+
+.table{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+}
+
+table{
+  width:100%;
+  border-collapse: collapse;
+}
+
+th,td{
+  padding:12px;
+  border-bottom:1px solid #ddd;
+  text-align:left;
+}
+
+select{
+  padding:6px;
+}
+
+button{
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.delete{
+  background:red;
+  color:white;
+}
+
+.edit{
+  background:#3b82f6;
+  color:white;
+}
+
+.view{
+  background:#10b981;
+  color:white;
+} 
+
+button:hover{
+  opacity:0.85;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <span>C</span><span>R</span><span>M</span>
+  </div>
+  <a href="index.html">Dashboard</a>
+  <a href="add.html">Add Customer</a>
+  <a href="customers.html">Customers</a>
+  <a href="about.html">About Us</a>
+</div>
+
+<div class="main">
+  <h2>All Customers</h2>
+
+  <div class="table">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="customerTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+
+async function loadCustomers(){
+  const res = await fetch("http://localhost:5000/api/leads");
+  const leads = await res.json();
+
+  const table = document.getElementById("customerTable");
+  table.innerHTML="";
+
+  leads.forEach(lead=>{
+    table.innerHTML += `
+      <tr>
+        <td>${lead.name}</td>
+        <td>${lead.email}</td>
+        <td>
+          <select onchange="updateStatus('${lead._id}', this.value)">
+            <option value="new" ${lead.status==="new"?"selected":""}>New</option>
+            <option value="active" ${lead.status==="active"?"selected":""}>Active</option>
+            <option value="closed" ${lead.status==="closed"?"selected":""}>Closed</option>
+          </select>
+        </td>
+        <td>
+          <button class="delete" onclick="deleteCustomer('${lead._id}')">Delete</button>
+         <button class="edit" onclick="editLead('${lead._id}')">Edit</button>
+    
+        <button class="view" onclick="viewLead('${lead._id}')">View</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function updateStatus(id,status){
+  await fetch("http://localhost:5000/api/leads/"+id,{
+    method:"PUT",
+    headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ status })
+  });
+}
+
+async function deleteCustomer(id){
+  await fetch("http://localhost:5000/api/leads/"+id,{
+    method:"DELETE"
+  });
+  loadCustomers();
+}
+
+loadCustomers();
+
+function editLead(id){
+  window.location.href = "edit.html?id=" + id;
+}
+
+function viewLead(id){
+  window.location.href = "view.html?id=" + id;
+}
+
+</script>
+
+</body>
+</html>
